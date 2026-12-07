@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chapter 4 Test Review — Day 1 (Sections 4.2–4.4)</title>
+<style>
+  :root {
+    --primary: #1e3a8a;
+    --primary-light: #eff6ff;
+    --accent: #2563eb;
+    --success: #15803d;
+    --success-bg: #dcfce7;
+    --error: #b91c1c;
+    --error-bg: #fee2e2;
+    --hint: #b45309;
+    --hint-bg: #fef3c7;
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #cbd5e1;
+  }
+  * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); padding: 20px; display: flex; justify-content: center; }
+  .container { width: 100%; max-width: 780px; background: var(--card); border-radius: 14px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); padding: 28px; border: 1px solid #e2e8f0; }
+  header { border-bottom: 2px solid #e2e8f0; padding-bottom: 16px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+  h1 { margin: 0; font-size: 1.45rem; color: var(--primary); }
+  .subtitle { color: var(--muted); font-size: 0.92rem; margin-top: 4px; }
+  .progress-wrap { width: 100%; background: #e2e8f0; height: 10px; border-radius: 99px; overflow: hidden; margin-top: 12px; }
+  .progress-bar { height: 100%; background: var(--accent); width: 0%; transition: width 0.35s ease; }
+  .badge { background: var(--primary-light); color: var(--primary); font-weight: 600; padding: 4px 12px; border-radius: 99px; font-size: 0.85rem; }
+  .prompt-box { background: #f1f5f9; border-left: 4px solid var(--accent); padding: 16px 20px; border-radius: 8px; margin-bottom: 22px; font-size: 1.1rem; line-height: 1.5; }
+  .step-card { border: 1px solid var(--border); border-radius: 10px; padding: 18px; margin-bottom: 16px; background: #fff; transition: all 0.2s; }
+  .step-card.locked { opacity: 0.45; pointer-events: none; background: #f8fafc; }
+  .step-card.completed { border-color: #86efac; background: #f0fdf4; }
+  .step-title { font-weight: 700; font-size: 0.98rem; margin-bottom: 12px; color: var(--primary); display: flex; justify-content: space-between; }
+  .step-card.completed .step-title { color: var(--success); }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; max-width: 440px; }
+  .field-group { display: flex; flex-direction: column; }
+  .field-group label { font-size: 0.85rem; font-weight: 600; margin-bottom: 4px; color: #334155; }
+  input[type="text"] { padding: 9px 12px; border: 1.5px solid #94a3b8; border-radius: 7px; font-size: 1rem; width: 100%; transition: border 0.2s; }
+  input[type="text"]:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(37,99,235,0.15); }
+  .fraction-box { display: inline-flex; flex-direction: column; align-items: center; gap: 6px; margin: 8px 0; }
+  .frac-row { display: flex; align-items: center; gap: 8px; }
+  .frac-row input { width: 68px; text-align: center; }
+  .frac-line { width: 100%; height: 2.5px; background: var(--text); }
+  .inline-eq { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 1.08rem; font-weight: 600; }
+  .inline-eq input { width: 130px; }
+  .inline-eq input.wide { width: 240px; }
+  button { background: var(--accent); color: #fff; border: none; padding: 10px 18px; border-radius: 8px; font-size: 0.95rem; font-weight: 600; cursor: pointer; margin-top: 12px; }
+  button:hover { background: #1d4ed8; }
+  button.next-btn { background: var(--success); font-size: 1.05rem; padding: 12px 24px; width: 100%; }
+  button.next-btn:hover { background: #166534; }
+  .feedback { margin-top: 10px; padding: 10px 14px; border-radius: 7px; font-size: 0.92rem; line-height: 1.4; display: none; }
+  .feedback.error { display: block; background: var(--error-bg); color: var(--error); border: 1px solid #fca5a5; }
+  .feedback.hint { display: block; background: var(--hint-bg); color: var(--hint); border: 1px solid #fcd34d; }
+  .feedback.success { display: block; background: var(--success-bg); color: var(--success); border: 1px solid #86efac; }
+  .start-screen, .report-screen { text-align: center; padding: 16px 6px; }
+  .report-box { text-align: left; background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 18px; margin-top: 16px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.9rem; }
+  th, td { border: 1px solid #cbd5e1; padding: 8px 10px; text-align: left; }
+  th { background: #e2e8f0; }
+  .step-card.locked { display: none; }
+  .completed button { display: none; }
+  .report-box { overflow-x: auto; }
+  @media (max-width: 520px) {
+    body { padding: 8px; }
+    .container, .step-card, .prompt-box { padding: 13px; }
+    .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .inline-eq input.wide { max-width: 100%; }
+  }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>Big Ideas 8th Grade — Chapter 4 Review (Day 1)</h1>
+      <div class="subtitle">Sections 4.2, 4.3, &amp; 4.4</div>
+    </div>
+    <div class="badge" id="q-counter">Not Started</div>
+    <div class="progress-wrap"><div class="progress-bar" id="progress-bar"></div></div>
+  </header>
+
+  <!-- START SCREEN -->
+  <div id="start-screen" class="start-screen">
+    <h2>Chapter 4 Test Review — Day 1</h2>
+    <p style="color:#475569; max-width:560px; margin:0 auto 20px;">
+      Covers <strong>Section 4.2</strong> (Slope of a Line), <strong>Section 4.3</strong> (Graphing Proportional Relationships), and <strong>Section 4.4</strong> (Graphing Linear Equations in Slope-Intercept Form).
+      <br><br>You must complete each step accurately before moving to the next question. Hints will appear if you get stuck!
+    </p>
+    <div style="max-width:360px; margin:0 auto 16px; text-align:left;">
+      <label for="student-name" style="font-weight:600; display:block; margin-bottom:6px;">Student First &amp; Last Name</label>
+      <input type="text" id="student-name" maxlength="100" autocomplete="off" placeholder="e.g., Jordan Smith">
+      <label for="student-period" style="font-weight:600; display:block; margin:12px 0 6px;">Class Period</label>
+      <input type="text" id="student-period" maxlength="30" autocomplete="off" placeholder="e.g., 3rd Period">
+    </div>
+    <button onclick="startActivity()" style="width:240px;">Start Day 1 Review</button>
+    <div id="start-error" role="alert" class="feedback error" style="max-width:360px; margin:12px auto 0;"></div>
+  </div>
+
+  <!-- QUESTION SCREEN -->
+  <div id="quiz-screen" class="hidden">
+    <div class="badge" id="section-tag" style="margin-bottom:10px; display:inline-block;"></div>
+    <div class="prompt-box" id="question-prompt"></div>
+    <div id="steps-container"></div>
+    <button id="next-q-btn" disabled class="next-btn hidden" onclick="nextQuestion()">Next Question →</button>
+  </div>
+
+  <!-- REPORT SCREEN -->
+  <div id="report-screen" tabindex="-1" class="report-screen hidden">
+    <h2 style="color:var(--success);">🎉 Day 1 Review Complete!</h2>
+    <p style="font-size:1.05rem;">Open the Google Form using your school account and click Submit. If you need to turn in the detailed report, download it below.</p>
+    <a href="https://docs.google.com/forms/d/e/1FAIpQLSetT2spkCO8QH6Bk_axAiIdgJt-6p9Spz88Uz8qVvupcUD3dw/viewform" target="_blank" rel="noopener noreferrer" style="display:inline-block; background:#15803d; color:#fff; text-decoration:none; font-weight:700; font-size:1.1rem; padding:14px 28px; border-radius:9px; margin:14px 0;">Submit Day 1 Google Form →</a>
+    <div class="report-box" id="report-content"></div>
+    <button onclick="downloadReport()" style="margin-top:16px; background:#475569;">Download Completion Report (.txt)</button>
+  </div>
+</div>
+
+<script>
+const questions = [
+  {
+    section: "Section 4.2 — Slope of a Line",
+    type: "slope_two_points",
+    prompt: "Find the slope of the line passing through the points <strong>(2, 5)</strong> and <strong>(6, 13)</strong>.",
+    p1: [2, 5], p2: [6, 13], m: "2"
+  },
+  {
+    section: "Section 4.2 — Slope of a Line",
+    type: "slope_two_points",
+    prompt: "Find the slope of the line passing through the points <strong>(-3, 8)</strong> and <strong>(1, -4)</strong>.",
+    p1: [-3, 8], p2: [1, -4], m: "-3"
+  },
+  {
+    section: "Section 4.2 — Slope of a Line",
+    type: "slope_two_points",
+    prompt: "Find the slope of the line passing through the points <strong>(-4, -2)</strong> and <strong>(4, 4)</strong>.",
+    p1: [-4, -2], p2: [4, 4], m: "3/4"
+  },
+  {
+    section: "Section 4.2 — Slope of a Line",
+    type: "slope_two_points",
+    prompt: "Find the slope of the line passing through the points <strong>(3, 7)</strong> and <strong>(8, 7)</strong>.",
+    p1: [3, 7], p2: [8, 7], m: "0"
+  },
+  {
+    section: "Section 4.2 — Slope of a Line",
+    type: "slope_two_points",
+    prompt: "Find the slope of the line passing through the points <strong>(-5, 2)</strong> and <strong>(-5, 9)</strong>.",
+    p1: [-5, 2], p2: [-5, 9], m: "undefined"
+  },
+  {
+    section: "Section 4.2 — Slope of a Line (Application)",
+    type: "single_step",
+    prompt: "A wheelchair ramp rises <strong>3 feet</strong> over a horizontal distance of <strong>36 feet</strong>. What is the slope of the ramp in simplest fraction form?",
+    label: "Slope m =",
+    answer: "1/12",
+    hints: [
+      "Slope is Rise divided by Run (vertical change ÷ horizontal change).",
+      "Set up Rise/Run = 3/36, then divide both top and bottom by 3."
+    ]
+  },
+  {
+    section: "Section 4.3 — Proportional Relationships",
+    type: "two_step_prop",
+    prompt: "The distance <em>y</em> (in miles) a train travels in <em>x</em> hours is represented by the equation <strong>y = 65x</strong>.",
+    step1: { label: "1. What is the slope (unit rate) of the graph?", prefix: "m =", answer: "65", hint: "In y = kx, the constant of proportionality k is the slope." },
+    step2: { label: "2. How many miles does the train travel in 4 hours?", prefix: "y =", answer: "260", hint: "Substitute x = 4 into y = 65x and multiply 65 × 4." }
+  },
+  {
+    section: "Section 4.3 — Proportional Relationships",
+    type: "two_step_prop",
+    prompt: "A proportional relationship passes through the origin <strong>(0, 0)</strong> and the point <strong>(4, 18)</strong>.",
+    step1: { label: "1. Find the slope m of the line (as a decimal or improper fraction):", prefix: "m =", answer: ["4.5", "9/2"], hint: "Use m = y / x = 18 / 4 and simplify." },
+    step2: { label: "2. Write the proportional equation in the form y = mx:", prefix: "", answer: ["y=4.5x", "y=9/2x"], hint: "Plug your slope m into y = mx (no spaces needed)." }
+  },
+  {
+    section: "Section 4.3 — Proportional Relationships",
+    type: "single_step",
+    prompt: "Plan A costs <strong>$12 per month</strong> (y = 12x). Plan B costs <strong>$15 per month</strong> (y = 15x). How much more does Plan B cost than Plan A after <strong>6 months</strong>?",
+    label: "Difference ($):",
+    answer: ["18", "$18"],
+    hints: [
+      "Find the cost for Plan B at x = 6 (15 × 6) and Plan A at x = 6 (12 × 6).",
+      "Plan B is $90 and Plan A is $72. Subtract 90 − 72."
+    ]
+  },
+  {
+    section: "Section 4.3 — Proportional Relationships",
+    type: "single_step",
+    prompt: "Does the equation <strong>y = 3x + 2</strong> represent a proportional relationship? Type <strong>yes</strong> or <strong>no</strong>.",
+    label: "Answer (yes or no):",
+    answer: "no",
+    hints: [
+      "A proportional relationship must pass through (0, 0) and have the form y = kx.",
+      "Because of the '+ 2', when x = 0, y = 2 (not 0), so it is NOT proportional."
+    ]
+  },
+  {
+    section: "Section 4.4 — Slope-Intercept Form (Identify m & b)",
+    type: "identify_mb",
+    prompt: "Identify the slope (<strong>m</strong>) and y-intercept (<strong>b</strong>) of the linear equation: <strong>y = -4x + 7</strong>",
+    m: "-4", b: "7"
+  },
+  {
+    section: "Section 4.4 — Slope-Intercept Form (Identify m & b)",
+    type: "identify_mb",
+    prompt: "Identify the slope (<strong>m</strong>) and y-intercept (<strong>b</strong>) of the linear equation: <strong>y = 2/3x - 5</strong>",
+    m: "2/3", b: "-5"
+  },
+  {
+    section: "Section 4.4 — Slope-Intercept Form (Rewrite first)",
+    type: "rewrite_mb",
+    prompt: "First rewrite the equation <strong>2x + y = 9</strong> in slope-intercept form (y = mx + b), then identify m and b.",
+    eq: "y=-2x+9", m: "-2", b: "9",
+    eqHint: "Subtract 2x from both sides so y is by itself: y = -2x + 9."
+  },
+  {
+    section: "Section 4.4 — Slope-Intercept Form (Rewrite first)",
+    type: "rewrite_mb",
+    prompt: "First rewrite the equation <strong>3x - 2y = 10</strong> in slope-intercept form (y = mx + b), then identify m and b.",
+    eq: ["y=3/2x-5", "y=1.5x-5"], m: ["3/2", "1.5"], b: "-5",
+    eqHint: "Subtract 3x (-2y = -3x + 10), then divide every term by -2."
+  },
+  {
+    section: "Section 4.4 — Slope-Intercept Form (Real-World Modeling)",
+    type: "two_step_prop",
+    prompt: "A streaming service charges a one-time setup fee of <strong>$15</strong> plus <strong>$8 per month</strong>.",
+    step1: { label: "1. Write a linear equation for the total cost y after x months (y = mx + b):", prefix: "", answer: ["y=8x+15", "y=15+8x"], hint: "The monthly rate ($8) is the slope m, and the one-time fee ($15) is the y-intercept b." },
+    step2: { label: "2. What is the total cost for 10 months?", prefix: "$", answer: ["95", "$95"], hint: "Substitute x = 10 into y = 8x + 15: 8(10) + 15." }
+  },
+  {
+    section: "Section 4.4 — X- and Y-Intercepts",
+    type: "identify_mb",
+    prompt: "Find the <strong>x-intercept</strong> and <strong>y-intercept</strong> of the line <strong>y = 2x - 6</strong>.<br><small>(Enter numbers only: for x-intercept, set y = 0 and solve for x)</small>",
+    labels: ["x-intercept =", "y-intercept ="],
+    m: "3", b: "-6",
+    customHints: [
+      "For the x-intercept, plug in y = 0: 0 = 2x - 6 → add 6 to both sides → 6 = 2x → x = 3.",
+      "For the y-intercept, plug in x = 0: y = 2(0) - 6 = -6."
+    ]
+  }
+];
+
+let state = { name: "", period: "", currentIdx: 0, attempts: [], startTime: null };
+
+
+function norm(value) {
+  return String(value).toLowerCase().replace(/\s+/g, "").replace(/[−–]/g, "-")
+    .replace(/[⁄÷]/g, "/").replace(/[×·]/g, "*");
+}
+
+const unsignedNumber = "(?:\\d+(?:\\.\\d*)?|\\.\\d+)";
+const scalar = `[+-]?${unsignedNumber}(?:/[+-]?${unsignedNumber})?`;
+const numericPattern = new RegExp(`^${scalar}$`);
+const coefficient = `([+-]?(?:\\(${scalar}\\)|${scalar})|[+-]?)`;
+const xTerm = `${coefficient}\\*?x`;
+const constant = `([+-]${unsignedNumber}(?:/[+-]?${unsignedNumber})?)`;
+const slopeFirst = new RegExp(`^${xTerm}${constant}?$`);
+const constantFirst = new RegExp(`^(${scalar})${xTerm}$`);
+const pointSlope = new RegExp(
+  `^y([+-](?:\\(${scalar}\\)|${scalar}))?=${coefficient}\\*?\\(x([+-](?:\\(${scalar}\\)|${scalar}))?\\)$`
+);
+
+function numeric(value) {
+  if (!value) return NaN;
+  value = value.replace(/^\((.*)\)$/, "$1").replace(/^([+-])\((.*)\)$/, "$1$2")
+    .replace(/^\+\+|^--/, "+").replace(/^\+-|^-\+/, "-");
+  if (!numericPattern.test(value)) return NaN;
+  const [numerator, denominator = "1"] = value.split("/");
+  return Number(numerator) / Number(denominator);
+}
+
+function slopeValue(value) {
+  return value === "-" ? -1 : value === "" || value === "+" ? 1 : numeric(value);
+}
+
+function equationParts(equation) {
+  if (!equation.startsWith("y=")) return null;
+  const rhs = equation.slice(2);
+  const standard = rhs.match(slopeFirst);
+  if (standard) return [slopeValue(standard[1]), standard[2] ? numeric(standard[2]) : 0];
+  const reversed = rhs.match(constantFirst);
+  if (reversed && /^[+-]/.test(reversed[2])) return [slopeValue(reversed[2]), numeric(reversed[1])];
+  return [0, numeric(rhs)];
+}
+
+function pointSlopeParts(equation) {
+  const match = equation.match(pointSlope);
+  return match ? [slopeValue(match[2]), numeric(match[1] || "0"), numeric(match[3] || "0")] : null;
+}
+
+function equalNumbers(a, b) {
+  return Number.isFinite(a) && Number.isFinite(b)
+    && Math.abs(a - b) <= Number.EPSILON * 4 * Math.max(1, Math.abs(a), Math.abs(b));
+}
+
+function checkMatch(userVal, expected) {
+  const entered = norm(userVal);
+  if (!entered) return false;
+  return [expected].flat().some(answer => {
+    const key = norm(answer);
+    if (entered === key) return true;
+    if (key.startsWith("y")) {
+      const parse = pointSlopeParts(key) ? pointSlopeParts : equationParts;
+      const target = parse(key);
+      const actual = parse(entered);
+      return target && actual && actual.every((part, i) => equalNumbers(part, target[i]));
+    }
+    return equalNumbers(numeric(entered.replace(/^\$/, "")), numeric(key.replace(/^\$/, "")));
+  });
+}
+
+function guardStep(stepNumber) {
+  const step = document.getElementById(`step-${stepNumber}`);
+  return step && !step.inert;
+}
+
+function setupSteps() {
+  document.querySelectorAll(".step-card").forEach(step => {
+    step.inert = step.classList.contains("locked");
+    step.querySelectorAll("input").forEach(input => {
+      input.maxLength = 120;
+      input.autocomplete = "off";
+      input.spellcheck = false;
+      const label = input.previousElementSibling;
+      if (label?.tagName === "LABEL") label.htmlFor = input.id;
+      else input.setAttribute("aria-label",
+        input.placeholder || label?.textContent.trim() || step.querySelector(".step-title").textContent.trim());
+      input.addEventListener("keydown", event => {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          step.querySelector("button").click();
+        }
+      });
+    });
+  });
+  document.querySelector("#step-1 input").focus();
+}
+
+function unlockStepCard(id) {
+  const step = document.getElementById(id);
+  step.classList.remove("locked");
+  step.inert = false;
+  step.querySelector("input").focus();
+}
+
+function completeStepCard(id) {
+  const step = document.getElementById(id);
+  step.classList.add("completed");
+  step.inert = true;
+}
+
+function coordinateError(ids, values) {
+  return ids.findIndex((id, i) => !checkMatch(document.getElementById(id).value, values[i]));
+}
+
+function startActivity() {
+  const n = document.getElementById("student-name").value.trim();
+  const p = document.getElementById("student-period").value.trim();
+  if (!n || !p) {
+    const err = document.getElementById("start-error");
+    err.textContent = "Please enter both your full name and class period before starting.";
+    err.style.display = "block";
+    return;
+  }
+  state.name = n; state.period = p; state.startTime = new Date();
+  state.attempts = questions.map(() => 0);
+  document.getElementById("start-screen").classList.add("hidden");
+  document.getElementById("quiz-screen").classList.remove("hidden");
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = questions[state.currentIdx];
+  document.getElementById("q-counter").textContent = `Question ${state.currentIdx + 1} of ${questions.length}`;
+  document.getElementById("progress-bar").style.width = `${(state.currentIdx / questions.length) * 100}%`;
+  document.getElementById("section-tag").textContent = q.section;
+  document.getElementById("question-prompt").innerHTML = q.prompt;
+  const next = document.getElementById("next-q-btn");
+  next.classList.add("hidden");
+  next.disabled = true;
+
+  const container = document.getElementById("steps-container");
+  container.innerHTML = "";
+
+  if (q.type === "slope_two_points") {
+    container.innerHTML = `
+      <div class="step-card" id="step-1">
+        <div class="step-title">Step 1: Label the coordinates from (${q.p1[0]}, ${q.p1[1]}) and (${q.p2[0]}, ${q.p2[1]})</div>
+        <div class="grid-4">
+          <div class="field-group"><label>x₁</label><input type="text" id="in-x1"></div>
+          <div class="field-group"><label>y₁</label><input type="text" id="in-y1"></div>
+          <div class="field-group"><label>x₂</label><input type="text" id="in-x2"></div>
+          <div class="field-group"><label>y₂</label><input type="text" id="in-y2"></div>
+        </div>
+        <button onclick="checkTwoPointStep1()">Check Step 1</button>
+        <div class="feedback" role="status" id="fb-1"></div>
+      </div>
+      <div class="step-card locked" id="step-2">
+        <div class="step-title">Step 2: Plug into the slope formula m = (y₂ − y₁) / (x₂ − x₁)</div>
+        <div class="fraction-box">
+          <div class="frac-row"><input type="text" id="in-ny2" placeholder="y₂"> <span>−</span> <input type="text" id="in-ny1" placeholder="y₁"></div>
+          <div class="frac-line"></div>
+          <div class="frac-row"><input type="text" id="in-dx2" placeholder="x₂"> <span>−</span> <input type="text" id="in-dx1" placeholder="x₁"></div>
+        </div><br>
+        <button onclick="checkTwoPointStep2()">Check Step 2</button>
+        <div class="feedback" role="status" id="fb-2"></div>
+      </div>
+      <div class="step-card locked" id="step-3">
+        <div class="step-title">Step 3: Simplify to find the slope m (enter 'undefined' if dividing by 0)</div>
+        <div class="inline-eq"><span>m =</span> <input type="text" id="in-m" placeholder="e.g., 2 or 3/4"></div>
+        <button onclick="checkTwoPointStep3()">Check Slope</button>
+        <div class="feedback" role="status" id="fb-3"></div>
+      </div>
+    `;
+  } else if (q.type === "single_step") {
+    container.innerHTML = `
+      <div class="step-card" id="step-1">
+        <div class="step-title">Solve and enter your answer below:</div>
+        <div class="inline-eq"><span>${q.label}</span> <input type="text" id="in-single"></div>
+        <button onclick="checkSingleStep()">Check Answer</button>
+        <div class="feedback" role="status" id="fb-1"></div>
+      </div>
+    `;
+  } else if (q.type === "two_step_prop") {
+    container.innerHTML = `
+      <div class="step-card" id="step-1">
+        <div class="step-title">${q.step1.label}</div>
+        <div class="inline-eq"><span>${q.step1.prefix}</span> <input type="text" class="wide" id="in-p1"></div>
+        <button onclick="checkPropStep1()">Check Part 1</button>
+        <div class="feedback" role="status" id="fb-1"></div>
+      </div>
+      <div class="step-card locked" id="step-2">
+        <div class="step-title">${q.step2.label}</div>
+        <div class="inline-eq"><span>${q.step2.prefix}</span> <input type="text" class="wide" id="in-p2"></div>
+        <button onclick="checkPropStep2()">Check Part 2</button>
+        <div class="feedback" role="status" id="fb-2"></div>
+      </div>
+    `;
+  } else if (q.type === "identify_mb") {
+    const l1 = q.labels ? q.labels[0] : "Slope (m) =";
+    const l2 = q.labels ? q.labels[1] : "y-intercept (b) =";
+    container.innerHTML = `
+      <div class="step-card" id="step-1">
+        <div class="step-title">Enter both values accurately:</div>
+        <div class="inline-eq" style="margin-bottom:10px;"><span>${l1}</span> <input type="text" id="in-m"></div>
+        <div class="inline-eq"><span>${l2}</span> <input type="text" id="in-b"></div>
+        <button onclick="checkIdentifyMB()">Check Answer</button>
+        <div class="feedback" role="status" id="fb-1"></div>
+      </div>
+    `;
+  } else if (q.type === "rewrite_mb") {
+    container.innerHTML = `
+      <div class="step-card" id="step-1">
+        <div class="step-title">Step 1: Rewrite in Slope-Intercept Form (y = mx + b)</div>
+        <div class="inline-eq"><input type="text" class="wide" id="in-eq" placeholder="y = ..."></div>
+        <button onclick="checkRewriteStep1()">Check Equation</button>
+        <div class="feedback" role="status" id="fb-1"></div>
+      </div>
+      <div class="step-card locked" id="step-2">
+        <div class="step-title">Step 2: Identify the slope (m) and y-intercept (b)</div>
+        <div class="inline-eq" style="margin-bottom:10px;"><span>Slope (m) =</span> <input type="text" id="in-m"></div>
+        <div class="inline-eq"><span>y-intercept (b) =</span> <input type="text" id="in-b"></div>
+        <button onclick="checkIdentifyMB(true)">Check m &amp; b</button>
+        <div class="feedback" role="status" id="fb-2"></div>
+      </div>
+    `;
+  }
+  setupSteps();
+}
+
+function showFb(id, type, msg) { const el = document.getElementById(id); el.className = "feedback " + type; el.innerHTML = msg; }
+const unlockStep = unlockStepCard;
+const markCompleted = completeStepCard;
+function finishQuestion() {
+  const next = document.getElementById("next-q-btn");
+  next.disabled = false;
+  next.classList.remove("hidden");
+  if (state.currentIdx === questions.length - 1) document.getElementById("next-q-btn").textContent = "Finish & View Completion Report →";
+  next.focus();
+}
+
+function checkTwoPointStep1() {
+  if (!guardStep(1)) return;
+  const q = questions[state.currentIdx]; state.attempts[state.currentIdx]++;
+  const labels = ["x₁", "y₁", "x₂", "y₂"];
+  const wrong = coordinateError(["in-x1", "in-y1", "in-x2", "in-y2"], [...q.p1, ...q.p2]);
+  if (wrong === -1) {
+    showFb("fb-1", "success", "✓ Correct! Point 1 is (x₁, y₁) and Point 2 is (x₂, y₂).");
+    markCompleted("step-1"); unlockStep("step-2");
+  } else {
+    showFb("fb-1", "hint", `💡 Check ${labels[wrong]}. In each ordered pair, x is first and y is second. Use the first pair for subscript 1 and the second for subscript 2.`);
+  }
+}
+
+function checkTwoPointStep2() {
+  if (!guardStep(2)) return;
+  const q = questions[state.currentIdx]; state.attempts[state.currentIdx]++;
+  const labels = ["y₂", "y₁", "x₂", "x₁"];
+  const wrong = coordinateError(["in-ny2", "in-ny1", "in-dx2", "in-dx1"], [q.p2[1], q.p1[1], q.p2[0], q.p1[0]]);
+  if (wrong === -1) {
+    showFb("fb-2", "success", "✓ Great setup! Now subtract the top and bottom and simplify.");
+    markCompleted("step-2"); unlockStep("step-3");
+  } else {
+    showFb("fb-2", "hint", `💡 Check ${labels[wrong]}. Match the subscript to the ordered pair. Enter the signed coordinate in each box.`);
+  }
+}
+
+function checkTwoPointStep3() {
+  if (!guardStep(3)) return;
+  const q = questions[state.currentIdx]; state.attempts[state.currentIdx]++;
+  if (checkMatch(document.getElementById("in-m").value, q.m)) {
+    showFb("fb-3", "success", `✓ Correct! The slope is m = ${q.m}.`);
+    markCompleted("step-3"); finishQuestion();
+  } else {
+    const num = q.p2[1] - q.p1[1], den = q.p2[0] - q.p1[0];
+    showFb("fb-3", "hint", `💡 Hint: Top: ${q.p2[1]} − (${q.p1[1]}) = ${num}. Bottom: ${q.p2[0]} − (${q.p1[0]}) = ${den}. Now simplify ${num}/${den} (if bottom is 0, type undefined).`);
+  }
+}
+
+function checkSingleStep() {
+  if (!guardStep(1)) return;
+  const q = questions[state.currentIdx]; state.attempts[state.currentIdx]++;
+  if (checkMatch(document.getElementById("in-single").value, q.answer)) {
+    showFb("fb-1", "success", "✓ Spot on! Ready for the next question.");
+    markCompleted("step-1"); finishQuestion();
+  } else {
+    const hintIdx = Math.min(state.attempts[state.currentIdx] - 1, q.hints.length - 1);
+    showFb("fb-1", "hint", "💡 Hint: " + q.hints[hintIdx]);
+  }
+}
+
+function checkPropStep1() {
+  if (!guardStep(1)) return;
+  const q = questions[state.currentIdx]; state.attempts[state.currentIdx]++;
+  if (checkMatch(document.getElementById("in-p1").value, q.step1.answer)) {
+    showFb("fb-1", "success", "✓ Correct! Part 2 is unlocked.");
+    markCompleted("step-1"); unlockStep("step-2");
+  } else showFb("fb-1", "hint", "💡 Hint: " + q.step1.hint);
+}
+
+function checkPropStep2() {
+  if (!guardStep(2)) return;
+  const q = questions[state.currentIdx]; state.attempts[state.currentIdx]++;
+  if (checkMatch(document.getElementById("in-p2").value, q.step2.answer)) {
+    showFb("fb-2", "success", "✓ Awesome job! Question complete.");
+    markCompleted("step-2"); finishQuestion();
+  } else showFb("fb-2", "hint", "💡 Hint: " + q.step2.hint);
+}
+
+function checkIdentifyMB(isStep2 = false) {
+  if (!guardStep(isStep2 ? 2 : 1)) return;
+  const q = questions[state.currentIdx]; state.attempts[state.currentIdx]++;
+  const mVal = document.getElementById("in-m").value, bVal = document.getElementById("in-b").value;
+  const fbId = isStep2 ? "fb-2" : "fb-1", stepId = isStep2 ? "step-2" : "step-1";
+  const mOk = checkMatch(mVal, q.m), bOk = checkMatch(bVal, q.b);
+  if (mOk && bOk) {
+    showFb(fbId, "success", "✓ Both values are correct!");
+    markCompleted(stepId); finishQuestion();
+  } else if (q.customHints) {
+    showFb(fbId, "hint", "💡 Hint: " + (!mOk ? q.customHints[0] : q.customHints[1]));
+  } else if (!mOk) {
+    showFb(fbId, "hint", "💡 Hint: Check the slope (m). In y = mx + b, m is the coefficient attached to x (include the negative sign if there is one).");
+  } else {
+    showFb(fbId, "hint", "💡 Hint: Check the y-intercept (b). In y = mx + b, b is the constant number at the end (include a minus sign if subtracted).");
+  }
+}
+
+function checkRewriteStep1() {
+  if (!guardStep(1)) return;
+  const q = questions[state.currentIdx]; state.attempts[state.currentIdx]++;
+  if (checkMatch(document.getElementById("in-eq").value, q.eq)) {
+    showFb("fb-1", "success", "✓ Correctly rewritten in slope-intercept form!");
+    markCompleted("step-1"); unlockStep("step-2");
+  } else showFb("fb-1", "hint", "💡 Hint: " + q.eqHint);
+}
+
+function nextQuestion() {
+  const next = document.getElementById("next-q-btn");
+  if (next.disabled) return;
+  next.disabled = true;
+  state.currentIdx++;
+  if (state.currentIdx < questions.length) renderQuestion();
+  else showReport();
+}
+
+function showReport() {
+  document.getElementById("quiz-screen").classList.add("hidden");
+  document.getElementById("report-screen").classList.remove("hidden");
+  document.getElementById("q-counter").textContent = "100% Complete";
+  document.getElementById("progress-bar").style.width = "100%";
+
+  const endTime = new Date();
+  const mins = Math.max(1, Math.round((endTime - state.startTime) / 60000));
+  const totalChecks = state.attempts.reduce((a, b) => a + b, 0);
+
+  let rows = questions.map((q, i) => `<tr><td>Q${i + 1}</td><td>${q.section}</td><td>${state.attempts[i]}</td><td>✓ Mastered</td></tr>`).join("");
+  document.getElementById("report-content").innerHTML = `
+    <p><strong>Student:</strong> <span id="report-name"></span> &nbsp;|&nbsp; <strong>Period:</strong> <span id="report-period"></span></p>
+    <p><strong>Assignment:</strong> Big Ideas 8th Grade — Chapter 4 Review Day 1 (Sections 4.2–4.4)</p>
+    <p><strong>Completed:</strong> ${endTime.toLocaleString()} &nbsp;|&nbsp; <strong>Time Spent:</strong> ~${mins} min &nbsp;|&nbsp; <strong>Total Step Checks:</strong> ${totalChecks}</p>
+    <table><thead><tr><th>#</th><th>Topic</th><th>Step Checks</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table>
+  `;
+  document.getElementById("report-name").textContent = state.name;
+  document.getElementById("report-period").textContent = state.period;
+  document.getElementById("report-screen").focus();
+}
+
+function downloadReport() {
+  const text = document.getElementById("report-content").innerText;
+  const blob = new Blob([text], { type: "text/plain" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `${state.name.replace(/\s+/g, "_")}_Ch4_Review_Day1_Report.txt`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+</script>
+</body>
+</html>
